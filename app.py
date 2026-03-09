@@ -1,47 +1,53 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 
+# Хранение в памяти (сбрасывается при перезапуске)
+todos = []
+next_id = 1
 
-def calculate(a: float, b: float, operation: str):
-    """Выполняет арифметическую операцию. Возвращает (результат, ошибка)."""
-    try:
-        a, b = float(a), float(b)
-    except (TypeError, ValueError):
-        return None, "Введите числа"
 
-    if operation == "+":
-        return a + b, None
-    if operation == "-":
-        return a - b, None
-    if operation == "*":
-        return a * b, None
-    if operation == "/":
-        if b == 0:
-            return None, "Деление на ноль невозможно"
-        return a / b, None
-    return None, "Неизвестная операция"
+def get_todos():
+    return todos
 
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", todos=get_todos())
 
 
-@app.route("/calculate", methods=["POST"])
-def calc():
-    data = request.get_json() or request.form
-    a = data.get("a", data.get("num1"))
-    b = data.get("b", data.get("num2"))
-    op = data.get("operation", data.get("op", "+")).strip()
+@app.route("/add", methods=["POST"])
+def add():
+    global next_id
+    text = request.form.get("text", "").strip()
+    # Баг 1: разрешено добавлять пустую задачу (нет валидации)
+    todos.append({"id": next_id, "text": text, "done": False})
+    next_id += 1
+    return redirect(url_for("index"))
 
-    if a is None or b is None or a == "" or b == "":
-        return jsonify({"error": "Введите оба числа", "result": None})
 
-    result, error = calculate(a, b, op)
-    if error:
-        return jsonify({"error": error, "result": None})
-    return jsonify({"result": result, "error": None})
+@app.route("/toggle/<int:todo_id>")
+def toggle(todo_id):
+    for t in todos:
+        if t["id"] == todo_id:
+            t["done"] = not t["done"]
+            break
+    return redirect(url_for("index"))
+
+
+@app.route("/delete/<int:todo_id>")
+def delete(todo_id):
+    # Баг 2: всегда удаляется первый элемент списка, а не выбранный
+    if todos:
+        todos.pop(0)
+    return redirect(url_for("index"))
+
+
+@app.route("/clear_completed", methods=["POST"])
+def clear_completed():
+    # Баг 3: очищаются все задачи, а не только выполненные
+    todos.clear()
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":
