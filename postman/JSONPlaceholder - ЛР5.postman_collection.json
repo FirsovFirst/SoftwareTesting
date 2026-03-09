@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "JSONPlaceholder - ЛР5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET - получить пользователя",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://jsonplaceholder.typicode.com/users/1",
+        "description": "Получить пользователя с id=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Проверка status code",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// Проверка формата JSON",
+              "pm.test(\"Response is JSON\", function () {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "// Проверка структуры: обязательные поля",
+              "const json = pm.response.json();",
+              "pm.test(\"Response has id, name, username, email\", function () {",
+              "    pm.expect(json).to.have.property(\"id\");",
+              "    pm.expect(json).to.have.property(\"name\");",
+              "    pm.expect(json).to.have.property(\"username\");",
+              "    pm.expect(json).to.have.property(\"email\");",
+              "});",
+              "",
+              "// Проверка значений полей",
+              "pm.test(\"User id is 1\", function () {",
+              "    pm.expect(json.id).to.eql(1);",
+              "});",
+              "pm.test(\"Name is not empty\", function () {",
+              "    pm.expect(json.name).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "pm.test(\"Email contains @\", function () {",
+              "    pm.expect(json.email).to.include(\"@\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - создать пользователя",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\"\n}"
+        },
+        "url": "https://jsonplaceholder.typicode.com/users",
+        "description": "Создать нового пользователя"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Проверка status code 201 Created",
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response is JSON\", function () {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test(\"Response has id\", function () {",
+              "    pm.expect(json).to.have.property(\"id\");",
+              "    pm.expect(json.id).to.be.a(\"number\");",
+              "});",
+              "pm.test(\"Response contains sent name and email\", function () {",
+              "    pm.expect(json.name).to.eql(\"Test User\");",
+              "    pm.expect(json.email).to.eql(\"test@example.com\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT - обновить пользователя",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"name\": \"Updated Name\",\n  \"username\": \"updated\",\n  \"email\": \"updated@example.com\"\n}"
+        },
+        "url": "https://jsonplaceholder.typicode.com/users/1",
+        "description": "Обновить пользователя с id=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Проверка status code 200 OK",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is JSON\", function () {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test(\"Response has id, name, email\", function () {",
+              "    pm.expect(json).to.have.property(\"id\");",
+              "    pm.expect(json).to.have.property(\"name\");",
+              "    pm.expect(json).to.have.property(\"email\");",
+              "});",
+              "pm.test(\"Response reflects updated values\", function () {",
+              "    pm.expect(json.id).to.eql(1);",
+              "    pm.expect(json.name).to.eql(\"Updated Name\");",
+              "    pm.expect(json.email).to.eql(\"updated@example.com\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
