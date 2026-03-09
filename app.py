@@ -1,53 +1,41 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 
 app = Flask(__name__)
+app.secret_key = "lab3-secret-key"
 
-# Хранение в памяти (сбрасывается при перезапуске)
-todos = []
-next_id = 1
-
-
-def get_todos():
-    return todos
+VALID_CREDENTIALS = {"user": "password"}
 
 
 @app.route("/")
 def index():
-    return render_template("index.html", todos=get_todos())
+    if session.get("username"):
+        return redirect(url_for("dashboard"))
+    return redirect(url_for("login"))
 
 
-@app.route("/add", methods=["POST"])
-def add():
-    global next_id
-    text = request.form.get("text", "").strip()
-    # Баг 1: разрешено добавлять пустую задачу (нет валидации)
-    todos.append({"id": next_id, "text": text, "done": False})
-    next_id += 1
-    return redirect(url_for("index"))
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if VALID_CREDENTIALS.get(username) == password:
+            session["username"] = username
+            return redirect(url_for("dashboard"))
+        return render_template("login.html", error="Неверный логин или пароль")
+    return render_template("login.html", error=None)
 
 
-@app.route("/toggle/<int:todo_id>")
-def toggle(todo_id):
-    for t in todos:
-        if t["id"] == todo_id:
-            t["done"] = not t["done"]
-            break
-    return redirect(url_for("index"))
+@app.route("/dashboard")
+def dashboard():
+    if not session.get("username"):
+        return redirect(url_for("login"))
+    return render_template("dashboard.html", username=session["username"])
 
 
-@app.route("/delete/<int:todo_id>")
-def delete(todo_id):
-    # Баг 2: всегда удаляется первый элемент списка, а не выбранный
-    if todos:
-        todos.pop(0)
-    return redirect(url_for("index"))
-
-
-@app.route("/clear_completed", methods=["POST"])
-def clear_completed():
-    # Баг 3: очищаются все задачи, а не только выполненные
-    todos.clear()
-    return redirect(url_for("index"))
+@app.route("/logout")
+def logout():
+    session.pop("username", None)
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":

@@ -1,69 +1,26 @@
+* { box-sizing: border-box; }
+
 body {
     font-family: system-ui, sans-serif;
-    max-width: 480px;
+    max-width: 360px;
     margin: 2rem auto;
     padding: 0 1rem;
 }
 
-h1 {
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
-}
+h1 { font-size: 1.5rem; margin-bottom: 1rem; }
 
-.add-form {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.add-form input {
-    flex: 1;
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.25rem; }
+.form-group input {
+    width: 100%;
     padding: 0.5rem;
 }
 
-.add-form button, .clear-form button {
-    padding: 0.5rem 0.75rem;
+button {
+    padding: 0.5rem 1rem;
     cursor: pointer;
 }
 
-.todo-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
+.error { color: #c00; margin-bottom: 0.5rem; }
 
-.todo-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #eee;
-}
-
-.todo-item.done .text {
-    text-decoration: line-through;
-    color: #888;
-}
-
-.todo-item .toggle {
-    text-decoration: none;
-    color: #333;
-}
-
-.todo-item .text {
-    flex: 1;
-}
-
-.todo-item .delete {
-    color: #c00;
-    text-decoration: none;
-}
-
-.clear-form {
-    margin-top: 1rem;
-}
-
-.clear-form button {
-    font-size: 0.9rem;
-    color: #666;
-}
+a#logout { display: inline-block; margin-top: 1rem; }
