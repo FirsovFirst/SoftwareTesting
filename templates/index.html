@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор — Лабораторная работа 1</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Калькулятор</h1>
+
+        <form id="calcForm" class="calculator">
+            <div class="row">
+                <label for="num1">Первое число</label>
+                <input type="text" id="num1" name="num1" placeholder="Число" autocomplete="off" inputmode="decimal">
+            </div>
+            <div class="row">
+                <label for="operation">Операция</label>
+                <select id="operation" name="operation">
+                    <option value="+">+ (сложение)</option>
+                    <option value="-">− (вычитание)</option>
+                    <option value="*">× (умножение)</option>
+                    <option value="/">÷ (деление)</option>
+                </select>
+            </div>
+            <div class="row">
+                <label for="num2">Второе число</label>
+                <input type="text" id="num2" name="num2" placeholder="Число" autocomplete="off" inputmode="decimal">
+            </div>
+            <div class="row buttons">
+                <button type="submit" id="btnCalc">Вычислить</button>
+                <button type="button" id="btnClear">Очистить</button>
+            </div>
+        </form>
+
+        <div class="result-area">
+            <label>Результат</label>
+            <div id="display" class="display" aria-live="polite">—</div>
+            <div id="error" class="error" role="alert" aria-live="assertive"></div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
