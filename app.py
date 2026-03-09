@@ -1,41 +1,37 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
-app.secret_key = "lab3-secret-key"
-
-VALID_CREDENTIALS = {"user": "password"}
 
 
 @app.route("/")
 def index():
-    if session.get("username"):
-        return redirect(url_for("dashboard"))
-    return redirect(url_for("login"))
+    return redirect(url_for("contact"))
 
 
-@app.route("/login", methods=["GET", "POST"])
-def login():
+@app.route("/contact", methods=["GET", "POST"])
+def contact():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        if VALID_CREDENTIALS.get(username) == password:
-            session["username"] = username
-            return redirect(url_for("dashboard"))
-        return render_template("login.html", error="Неверный логин или пароль")
-    return render_template("login.html", error=None)
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        message = request.form.get("message", "").strip()
+        errors = []
+        if not name:
+            errors.append("Укажите имя.")
+        if not email:
+            errors.append("Укажите email.")
+        elif "@" not in email:
+            errors.append("Некорректный email.")
+        if not message:
+            errors.append("Укажите сообщение.")
+        if errors:
+            return render_template("contact.html", errors=errors, name=name, email=email, message=message)
+        return redirect(url_for("contact_success"))
+    return render_template("contact.html", errors=None, name="", email="", message="")
 
 
-@app.route("/dashboard")
-def dashboard():
-    if not session.get("username"):
-        return redirect(url_for("login"))
-    return render_template("dashboard.html", username=session["username"])
-
-
-@app.route("/logout")
-def logout():
-    session.pop("username", None)
-    return redirect(url_for("login"))
+@app.route("/contact/success")
+def contact_success():
+    return render_template("contact_success.html")
 
 
 if __name__ == "__main__":

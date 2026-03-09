@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сообщение отправлено — ЛР 4</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 id="success-title">Спасибо!</h1>
+        <p id="success-message">Ваше сообщение успешно отправлено. Мы свяжемся с вами в ближайшее время.</p>
+        <a id="back-link" href="{{ url_for('contact') }}">Вернуться к форме</a>
+    </div>
+</body>
+</html>
