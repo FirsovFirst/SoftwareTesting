@@ -1,17 +1,28 @@
-# Лабораторная работа 7: Тестирование мобильного приложения
+# Лабораторная работа 8: Нагрузочное тестирование с k6
 
-## Что установить и запустить
+**Объект тестирования:** простое API (GET /api/health, GET /api/items) в составе Flask-приложения.
 
-1. **JDK 11/17** → **Android Studio** и **Android SDK** → переменная **ANDROID_HOME** и путь к `platform-tools`, `emulator` в Path.
-2. **Эмулятор:** в Android Studio создать AVD (Device Manager) и запустить его.
-3. **Node.js** → **Appium 2:** `npm install -g appium`, затем `appium driver install uiautomator2`.
-4. **Python:** `pip install -r requirements.txt` (в т.ч. Appium-Python-Client).
+## Запуск API
 
-## Автотест (Appium)
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-- В системе задана переменная **ANDROID_HOME** (или **ANDROID_SDK_ROOT**) — путь к Android SDK (например, `C:\Users\<User>\AppData\Local\Android\Sdk`). Без неё Appium выдаст ошибку «Neither ANDROID_HOME nor ANDROID_SDK_ROOT was exported».
-- Запустить эмулятор (например, Pixel 9) и дождаться загрузки Android.
-- В **отдельном терминале** (где видна ANDROID_HOME): выполнить `appium`. Не закрывать этот терминал.
-- В другом терминале: `pytest tests/test_appium_clock.py -v`.
+API доступен по адресу http://127.0.0.1:5000 (корень перенаправляет на контактную форму; для нагрузки используются /api/health и /api/items).
 
-Скрипт запускает приложение «Часы» на эмуляторе и выполняет одно действие (тап по вкладке «Будильник»). Если пакет «Часы» на вашем образе другой — замените `app_package` и `app_activity` в тесте (или используйте приложение «Настройки»; см. комментарии в коде).
+## k6: установка и запуск
+
+- Установка: `winget install --id GrafanaLabs.k6`. После установки k6 оказывается в `C:\Program Files\k6\`, но эта папка может не попасть в PATH.
+- **Если команда `k6` не находится:** добавьте в PATH вручную (Переменные среды → Path → Изменить → Добавить → `C:\Program Files\k6`) и перезапустите терминал. Либо используйте скрипт запуска без PATH (см. ниже).
+- **Запуск через скрипт (без добавления k6 в PATH):**
+  ```powershell
+  .\k6\run_load_test.ps1
+  ```
+  По умолчанию: 10 VUs, 30 с. Другие параметры через переменные или аргументы:
+  ```powershell
+  $env:VUS=50; $env:DURATION="10s"; .\k6\run_load_test.ps1
+  ```
+- **Если `k6` уже в PATH:** `k6 run k6/load_test.js -e VUS=10 -e DURATION=30s` и `k6 run k6/load_test.js -e VUS=50 -e DURATION=10s`.
+
+В выводе анализируются: количество запросов (http_reqs, reqs/s), время ответа (http_req_duration), процент ошибок (http_req_failed).
